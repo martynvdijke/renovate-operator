@@ -69,6 +69,45 @@ helm -n renovate-operator upgrade --install renovate-operator mogenius/renovate-
 - [Getting Started](./docs/getting-started.md) — install, first RenovateJob, platform setup
 - [Full documentation index](./docs/README.md)
 
+## Read-Only MCP Server
+
+The UI server also exposes a read-only [Model Context Protocol](https://modelcontextprotocol.io/)
+endpoint at `POST /api/mcp` (default UI port `8081`, not the health or webhook
+port). It is disabled until `RENOVATE_OPERATOR_MCP_TOKEN` is set and
+authenticates only with `Authorization: Bearer <token>`, independent of the
+browser OIDC/GitHub login flow.
+
+The token grants read-only access across all RenovateJobs. Available tools:
+`list_renovatejobs`, `get_renovatejob`, `get_job_status`, `list_projects`,
+`get_project_logs` (bounded tail with timeout) and `get_operator_status`.
+Secrets, webhook tokens and raw Renovate settings are never returned.
+
+Example OpenCode remote MCP configuration:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "renovate-operator": {
+        "type": "remote",
+        "url": "https://renovate-operator.example.com/api/mcp",
+        "headers": {
+          "Authorization": "Bearer {file:/root/.config/opencode/secrets/renovate-operator-mcp-token}"
+        },
+        "oauth": false,
+        "disabled": false,
+        "codemode": false
+      }
+    }
+  }
+}
+```
+
+For local access use `http://localhost:8081/api/mcp`; with `BASE_PATH` set the
+endpoint is also available under that prefix. See
+[docs/configuration/mcp.md](./docs/configuration/mcp.md) for configuration
+(`RENOVATE_OPERATOR_MCP_TOKEN`), tool details and Helm `extraEnv` example.
+
 ## Community
 
 Join our Slack community to ask questions, share feedback, and connect with other users and maintainers.

@@ -31,6 +31,7 @@ RenovateJob and Operator Settings to customize your experience.
 | [Init Containers](./configuration/init-containers.md)         | Running init containers before discovery and executor pods  |
 | [Image Pull Secrets](./configuration/image-pull-secrets.md)   | Private registry authentication                             |
 | [Base Path](./configuration/base-path.md)                     | Serving the UI under a sub-path                             |
+| [MCP Server](./configuration/mcp.md)                         | Read-only MCP endpoint and bearer token                     |
 | [Timezone](./configuration/timezone.md)                       | Per-schedule `CRON_TZ=` prefix and global `TZ` env var     |
 
 ## Self-Service

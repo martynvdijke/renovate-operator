@@ -277,6 +277,11 @@ func main() {
 			},
 		},
 		{
+			Key:      "RENOVATE_OPERATOR_MCP_TOKEN",
+			Optional: true,
+			Default:  "",
+		},
+		{
 			Key:      "HEALTH_PROBE_PORT",
 			Optional: true,
 			Default:  "8083",
@@ -954,7 +959,7 @@ func main() {
 		LogStorageConfigured: config.GetValue("LOG_STORE_MODE") != "disabled",
 		OwnNamespace:         operatorNamespace(),
 		SecretReader:         mgr.GetClient(),
-	})
+	}).WithMCPToken(config.GetValue("RENOVATE_OPERATOR_MCP_TOKEN"))
 
 	if config.GetValue("WEBHOOK_SERVER_ENABLED") != "false" {
 		webhookServer := webhook.NewWebookServer(jobMgr, discovery, ctrl.Log.WithName("webhook")).

@@ -26,6 +26,7 @@ type Server struct {
 	server         *http.Server
 	health         health.HealthCheck
 	version        string
+	mcpToken       string
 	auth           AuthProvider
 	accessDefaults AccessDefaults
 	accessCheck    accessCheckCache
@@ -98,6 +99,24 @@ func (s *Server) getAuthStatus(w http.ResponseWriter, r *http.Request) {
 	s.auth.HandleAuthStatus(w, r)
 }
 
+// buildHTTPHandler mounts the MCP endpoint ahead of the browser auth
+// middleware so bearer-authenticated machine clients work without a session,
+// while every other route keeps its normal auth behaviour.
+func (s *Server) buildHTTPHandler() http.Handler {
+	var uiHandler http.Handler = s.Router
+	if s.auth != nil {
+		uiHandler = s.auth.AuthMiddleware(s.Router)
+	}
+
+	root := mux.NewRouter()
+	root.HandleFunc("/api/mcp", s.handleMCP)
+	if basePath := BasePath(); basePath != "" {
+		root.HandleFunc(basePath+"/api/mcp", s.handleMCP)
+	}
+	root.PathPrefix("/").Handler(uiHandler)
+	return root
+}
+
 func (s *Server) Run() {
 	assert.Assert(s.manager != nil, "failed to start server. manager must not be nil")
 	assert.Assert(s.health != nil, "failed to start server. health check must not be nil")
@@ -134,10 +153,7 @@ func (s *Server) Run() {
 	}
 	s.registerUiRoutes(base)
 
-	var handler http.Handler = s.Router
-	if s.auth != nil {
-		handler = s.auth.AuthMiddleware(s.Router)
-	}
+	handler := s.buildHTTPHandler()
 
 	port := config.GetValue("SERVER_PORT")
 	server := &http.Server{
